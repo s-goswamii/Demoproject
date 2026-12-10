@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Moctale - Movies, showtimes, and quick ticket booking.">
+    <title>Moctale | Movies & Showtimes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        html { scroll-behavior: smooth; }
+        body { background-color: whitesmoke; color: black; }
+        .page-wrapper { flex: 1; }
+        .bg-cinema { background-color: black; }
+        .hero {
+            position: relative;
+            color: white;
+            padding: 60px 15px;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, black, darkred);
+            opacity: 0.45;
+            z-index: -1;
+        }
+        .btn-cinema { background-color: crimson; color: white; border: none; }
+        .btn-cinema:hover { background-color: darkred; color: white; }
+        .card { transition: transform 0.2s; }
+        .card:hover { transform: translateY(-4px); }
+        .card-img-top { height: 250px; object-fit: cover; }
+
+        .video-bg-wrapper {
+            position: relative;
+            overflow: hidden;
+            background-color: black;
+        }
+        .video-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+        .video-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        #login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, black, darkred); padding: 15px; }
+        #site { display: none; min-height: 100vh; flex-direction: column; }
+        body:has(#site:target, #site :target) #login-page { display: none; }
+        body:has(#site:target, #site :target) #site { display: flex; }
+
+        #book { display: none; }
+        #book:target { display: block; }
+        #book:target ~ #home-page { display: none; }
+
+        #surprise { display: none; }
+        #surprise:target {
+            display: block;
+            position: fixed;
+            inset: 0;
+            background-color: black;
+            z-index: 9999;
+        }
+        body:has(#surprise:target) #login-page,
+        body:has(#surprise:target) #site { display: none; }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="login-page">
+        <section class="bg-white p-4 rounded shadow w-100" style="max-width: 400px;">
+            <h1 class="h2 text-center fw-bold mb-1">Moctale</h1>
+            <p class="text-center text-muted small mb-4">Sign in to continue</p>
+            <form action="#home-page" class="row g-3">
+                <div class="col-12">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" class="form-control" required>
+                </div>
+                <div class="col-12">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" required>
+                </div>
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-cinema w-100">Login</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div id="surprise">
+        <video id="surprise-video" class="video-bg" loop playsinline preload="none" onclick="this.paused ? this.play() : this.pause()">
+            <source src="suprisevid.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <a href="#home-page" class="btn btn-cinema position-fixed bottom-0 end-0 m-4" style="z-index: 2;">
+            Back to Movies
+        </a>
+    </div>
+
+    <div id="site">
+        <nav class="navbar navbar-expand navbar-dark bg-cinema sticky-top">
+            <div class="container">
+                <a class="navbar-brand fw-bold" href="#home-page" style="font-family: 'Poppins', sans-serif;">Moctale</a>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#movies">Movies</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#showtimes">Showtimes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#book">Book</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#login-page">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="page-wrapper">
+            <div id="book">
+                <main class="container my-5">
+                    <section class="bg-white p-4 rounded shadow-sm mx-auto" style="max-width: 800px;">
+                        <h1 class="h2 text-center fw-bold mb-4">Book Tickets</h1>
+                        <form action="mailto:bookings@moctale.web" method="post" enctype="text/plain" class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label for="name" class="form-label">Name</label>
+                                <input type="text" id="name" name="name" class="form-control" required>
+                            </div>
+                            <div class="col-12 col-md-5">
+                                <label for="movie" class="form-label">Movie</label>
+                                <select id="movie" name="movie" class="form-select" required>
+                                    <option value="" disabled selected>Select a movie</option>
+                                    <option>Avengers Doomsday (IMAX 3D)</option>
+                                    <option>Dune (Dolby Atmos)</option>
+                                    <option>Jumanji (2D Laser)</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label for="seats" class="form-label">Seats</label>
+                                <input type="number" id="seats" name="seats" class="form-control" min="1" max="10" value="2" required>
+                            </div>
+                            <div class="col-12 text-center mt-4">
+                                <button type="submit" class="btn btn-cinema px-4">Confirm Booking</button>
+                                <a href="#home-page" class="btn btn-outline-secondary ms-2">Back to Movies</a>
+                            </div>
+                        </form>
+                    </section>
+                </main>
+            </div>
+
+            <div id="home-page">
+                <div class="video-bg-wrapper">
+                    <video class="video-bg" autoplay loop muted playsinline>
+                        <source src="bgvideo2.mp4" type="video/mp4">
+                    </video>
+
+                    <header class="hero text-center video-content">
+                        <div class="container">
+                            <h1 class="display-5 fw-bold">Experience Cinema in 4K</h1>
+                            <p class="lead mb-3">Latest blockbusters in IMAX & Dolby Atmos.</p>
+                            <a href="#book" class="btn btn-cinema btn-lg">Book Tickets</a>
+                        </div>
+                    </header>
+
+                    <main class="container video-content py-5">
+                        <section id="movies" class="mb-5">
+                            <h2 class="text-center fw-bold text-white mb-4">Now Showing</h2>
+                            <div class="row g-4">
+                                <div class="col-12 col-md-4">
+                                    <article class="card h-100 shadow-sm">
+                                        <img src="doomsday.png" class="card-img-top" alt="Avengers Doomsday poster" loading="lazy">
+                                        <div class="card-body">
+                                            <h3 class="h5 fw-bold">AVENGERS DOOMSDAY</h3>
+                                            <p class="small text-muted mb-2">Action / Sci-Fi • 2h 45m</p>
+                                            <p class="card-text">Earth's mightiest heroes unite against a multiversal threat.</p>
+                                        </div>
+                                    </article>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <article class="card h-100 shadow-sm">
+                                        <img src="dune.png" class="card-img-top" alt="Dune poster" loading="lazy">
+                                        <div class="card-body">
+                                            <h3 class="h5 fw-bold">DUNE</h3>
+                                            <p class="small text-muted mb-2">Sci-Fi / Adventure • 2h 35m</p>
+                                            <p class="card-text">A gifted young heir journeys to the most dangerous planet in the universe.</p>
+                                        </div>
+                                    </article>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <article class="card h-100 shadow-sm">
+                                        <img src="jumanji.png" class="card-img-top" alt="Jumanji poster" loading="lazy">
+                                        <div class="card-body">
+                                            <h3 class="h5 fw-bold">JUMANJI</h3>
+                                            <p class="small text-muted mb-2">Adventure / Comedy • 2h 03m</p>
+                                            <p class="card-text">Players are pulled into a wild jungle video game where every level is a survival test.</p>
+                                        </div>
+                                    </article>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="showtimes">
+                            <h2 class="text-center fw-bold text-white mb-4">Showtimes</h2>
+                            <div class="table-responsive">
+                                <table class="table table-bordered bg-white shadow-sm mb-0">
+                                    <thead class="table-dark">
+                                        <tr><th>Movie</th><th>Format</th><th>Timings</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>Avengers Doomsday</td><td>Infinity Vision</td><td>11:00 AM • 03:15 PM • 07:30 PM</td></tr>
+                                        <tr><td>Dune</td><td>Dolby Atmos</td><td>12:30 PM • 04:45 PM • 09:00 PM</td></tr>
+                                        <tr><td>Jumanji</td><td>2D Laser</td><td>01:15 PM • 05:30 PM • 08:45 PM</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </main>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center py-4">
+            <a href="#surprise" target="_blank" class="btn btn-cinema">
+                Click for Surprise
+            </a>
+        </div>
+
+        <footer class="bg-cinema text-white text-center py-3">
+            <p class="mb-0">©Moctale | shobhangoswami5675@gmail.com | Shobhan</p>
+        </footer>
+    </div>
+
+    <script>
+        function toggleSurpriseVideo() {
+            const video = document.getElementById('surprise-video');
+            if (window.location.hash === '#surprise') {
+                video.currentTime = 0;
+                video.play();
+            } else {
+                video.pause();
+            }
+        }
+        window.addEventListener('load', toggleSurpriseVideo);
+        window.addEventListener('hashchange', toggleSurpriseVideo);
+    </script>
+
+</body>
+</html>
